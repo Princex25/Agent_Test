@@ -18,7 +18,7 @@ faster-whisper==1.1.1
 # --- TTS local : piper-tts (Text-to-Speech voix française) ---
 # Installation manuelle possible via : pip install piper-tts
 # ou via le binaire piper directement
-TTS==0.22.0
+piper-tts==1.2.0
 
 # --- Audio / Microphone ---
 pyaudio==0.2.14
