@@ -1,0 +1,47 @@
+{
+  "_comment": "Profil patient exemple - À personnaliser pour chaque patient",
+  "patient": {
+    "prenom": "Marie",
+    "nom": "Dupont",
+    "age": 78,
+    "stade_alzheimer": "modere",
+    "langue": "fr",
+    "aidant_principal": "Jean Dupont",
+    "contact_urgence": "+33 6 12 34 56 78"
+  },
+  "preferences": {
+    "ton": "doux_et_patient",
+    "themes_positifs": ["jardinage", "cuisine", "famille", "musique classique"],
+    "activites_favoris": ["mots_croises_simples", "photos_famille", "chansons"],
+    "eviter": ["actualites_tristes", "sujets_complexes"]
+  },
+  "souvenirs_importants": [
+    "A travaillé comme institutrice pendant 30 ans à Lyon",
+    "Mariée avec Jean depuis 50 ans",
+    "A deux enfants : Pierre (48 ans) et Sophie (45 ans)",
+    "Adore les roses dans son jardin",
+    "Aime la chanson 'La Vie en Rose'"
+  ],
+  "medicaments": [
+    {
+      "nom": "Aricept",
+      "heure": "08:00",
+      "frequence": "quotidien"
+    },
+    {
+      "nom": "Mémantine",
+      "heure": "20:00",
+      "frequence": "quotidien"
+    }
+  ],
+  "routine_journaliere": {
+    "08:00": "Petit-déjeuner et médicaments du matin",
+    "10:00": "Activité cognitive légère (jeux, lecture)",
+    "12:00": "Déjeuner",
+    "14:00": "Sieste ou promenade",
+    "16:00": "Goûter et conversation",
+    "18:00": "Activité mémorielle (photos, musique)",
+    "20:00": "Dîner et médicaments du soir",
+    "21:00": "Préparation au coucher"
+  }
+}

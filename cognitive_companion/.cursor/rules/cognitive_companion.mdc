@@ -1,0 +1,102 @@
+---
+description: Règles de développement pour le projet Cognitive Companion Agent IA Alzheimer
+globs: cognitive_companion/**/*.py,cognitive_companion/**/*.json
+alwaysApply: true
+---
+# Cognitive Companion — Règles de Développement
+
+## Vue d'ensemble
+Ce projet est un agent IA multi-modulaire pour accompagner les patients Alzheimer.
+Architecture : **Google ADK + LiteLLM + OpenRouter (modèles gratuits) + faster-whisper + piper-tts**
+
+## Règle : Architecture ADK Multi-Agent (Stateful)
+
+1. **Toujours** définir un `root_agent` dans `cognitive_companion_agent/agent.py`
+2. **Toujours** exposer `root_agent` dans `cognitive_companion_agent/__init__.py`
+3. **Jamais** modifier directement l'état de session depuis les outils — utiliser les outputs ADK
+4. **Toujours** utiliser `InMemorySessionService` pour les sessions en développement
+5. **Toujours** suivre le pattern de délégation via `sub_agents=[]`
+
+## Règle : Modèles LiteLLM (Gratuits uniquement)
+
+### ✅ GOOD : Utilisation de LiteLlm avec modèle gratuit OpenRouter
+```python
+from google.adk.models.lite_llm import LiteLlm
+import os
+
+model = LiteLlm(
+    model="openrouter/deepseek/deepseek-chat-v3-0324:free",
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+)
+```
+
+### ❌ BAD : Utilisation directe d'une clé codée en dur
+```python
+# JAMAIS faire ça
+model = LiteLlm(
+    model="openrouter/deepseek/deepseek-chat-v3-0324:free",
+    api_key="sk-or-v1-xxxx",  # ❌ Clé en dur
+)
+```
+
+### Modèles gratuits approuvés pour ce projet
+- **Module A** : `openrouter/deepseek/deepseek-chat-v3-0324:free`
+- **Module B** : `openrouter/mistralai/mistral-small-3.1-24b-instruct:free`
+- **Orchestrateur** : `openrouter/openrouter/free`
+
+## Règle : Outils ADK (Tools)
+
+### ✅ GOOD : Fonction outil simple avec retour dict
+```python
+def get_patient_memories() -> dict:
+    """Description claire de ce que fait l'outil."""
+    return {"status": "success", "data": {...}}
+```
+
+### ❌ BAD : Outil sans type hint ou sans return dict
+```python
+def get_memories():  # ❌ Pas de type hints
+    return "some data"  # ❌ Pas un dict
+```
+
+## Règle : Prompts des Agents (Sensibilité Alzheimer)
+
+1. **Toujours** utiliser un ton bienveillant, doux et patient
+2. **Jamais** inclure de termes médicaux complexes dans les réponses au patient
+3. **Toujours** prévoir des stratégies de réassurance dans les instructions
+4. **Toujours** définir des règles d'escalade vers l'aidant (alert_caregiver)
+5. **Phrases courtes** : max 20 mots dans les réponses au patient
+
+### Variables d'état disponibles dans les prompts
+```
+{patient_name} — Prénom du patient
+{stade_alzheimer} — Stade (leger/modere/severe)
+{emotional_state} — État émotionnel actuel
+{interaction_history} — Historique de la session
+{current_module} — Module actif (module_a/module_b)
+```
+
+## Règle : Voice I/O (STT/TTS)
+
+- **STT** : Toujours utiliser `faster-whisper` avec `compute_type="int8"` (CPU optimisé)
+- **TTS** : Piper-tts en priorité, pyttsx3 en fallback uniquement
+- **Modèle whisper recommandé** : `small` (compromis vitesse/qualité)
+- **Langue** : Toujours configurer `language="fr"` pour les patients francophones
+
+## Règle : Gestion des données patient
+
+- **Jamais** envoyer de données patient vers des APIs externes
+- **Toujours** stocker les données sensibles en local (JSON)
+- **Toujours** anonymiser dans les logs publics
+- **Profil patient** : Modifier uniquement `patient_profile.json`
+
+## Checklist pour l'Assistant
+- [ ] Jamais coder en dur des clés API — toujours utiliser `os.getenv()`
+- [ ] Jamais utiliser de modèles payants — uniquement les modèles `:free` OpenRouter
+- [ ] Toujours exposer `root_agent` dans `__init__.py` pour `adk web`
+- [ ] Toujours tester le routage orchestrateur avant de modifier les sous-agents
+- [ ] Jamais envoyer de données patient à des services externes
+- [ ] Toujours utiliser `Rich` pour l'affichage terminal (pas de print brut)
+- [ ] Toujours gérer les exceptions dans les outils (retourner `{"status": "error"}`)
+
+Remember : Ce système accompagne des personnes vulnérables. La fiabilité, la bienveillance et la protection des données sont non-négociables.

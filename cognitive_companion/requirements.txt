@@ -1,0 +1,34 @@
+# ============================================================
+# Cognitive Companion — Alzheimer AI Agent
+# Requirements (100% gratuit, open-source)
+# ============================================================
+
+# --- Google ADK (Agent Development Kit) ---
+google-adk==0.3.0
+
+# --- LiteLLM (pont vers OpenRouter / modèles gratuits) ---
+litellm==1.66.3
+
+# --- Variables d'environnement ---
+python-dotenv==1.1.0
+
+# --- STT local : faster-whisper (Speech-to-Text) ---
+faster-whisper==1.1.1
+
+# --- TTS local : piper-tts (Text-to-Speech voix française) ---
+# Installation manuelle possible via : pip install piper-tts
+# ou via le binaire piper directement
+TTS==0.22.0
+
+# --- Audio / Microphone ---
+pyaudio==0.2.14
+sounddevice==0.5.1
+soundfile==0.12.1
+numpy==1.26.4
+
+# --- Mémoire / Persistance locale ---
+# (pas de base de données, stockage JSON simple)
+
+# --- Utilitaires ---
+rich==13.9.4          # Affichage terminal coloré et riche
+python-dateutil==2.9.0
