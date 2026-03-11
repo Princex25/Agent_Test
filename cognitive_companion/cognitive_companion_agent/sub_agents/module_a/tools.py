@@ -141,7 +141,7 @@ def analyze_emotional_state(message: str) -> dict:
 # Outil 3 : Récupération d'une histoire / souvenir à raconter
 # ============================================================
 
-def get_memory_story(theme: str = "auto") -> dict:
+def get_memory_story(theme: str) -> dict:
     """
     Récupère ou génère un sujet de conversation basé sur les souvenirs du patient.
     Utilisé pour engager des conversations positives et stimuler la mémoire.
@@ -196,7 +196,7 @@ def get_memory_story(theme: str = "auto") -> dict:
 # Outil 4 : Alerte aidant (escalade)
 # ============================================================
 
-def alert_caregiver(reason: str, urgency_level: str = "normal") -> dict:
+def alert_caregiver(reason: str, urgency_level: str) -> dict:
     """
     Génère une alerte pour l'aidant principal en cas de détresse détectée.
     Enregistre l'alerte dans un fichier de log local.
@@ -259,7 +259,7 @@ def alert_caregiver(reason: str, urgency_level: str = "normal") -> dict:
 # Outil 5 : Enregistrement de l'humeur quotidienne
 # ============================================================
 
-def log_daily_mood(mood: str, notes: str = "") -> dict:
+def log_daily_mood(mood: str, notes: str) -> dict:
     """
     Enregistre l'humeur du patient pour le rapport journalier.
     Données stockées localement en JSON.

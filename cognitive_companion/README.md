@@ -44,10 +44,12 @@ cognitive_companion/
 ```bash
 # 1. Créer et activer l'environnement virtuel
 python -m venv .venv
-.venv\Scripts\Activate.ps1   # Windows PowerShell
+source .venv/bin/activate
 
 # 2. Installer les dépendances
 pip install -r requirements.txt
+
+
 
 # 3. Configurer les clés API
 copy .env.example .env

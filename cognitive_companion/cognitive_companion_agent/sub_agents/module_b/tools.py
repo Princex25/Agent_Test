@@ -83,8 +83,8 @@ def get_temporal_orientation() -> dict:
 # ============================================================
 
 def generate_cognitive_exercise(
-    type_exercice: str = "auto",
-    difficulte: str = "facile"
+    type_exercice: str,
+    difficulte: str
 ) -> dict:
     """
     Génère un exercice cognitif adapté au stade Alzheimer.

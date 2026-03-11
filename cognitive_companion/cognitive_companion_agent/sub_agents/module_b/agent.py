@@ -26,7 +26,7 @@ from .tools import (
 # ref: Ref/3-litellm-agent/dad_joke_agent/agent.py
 # ============================================================
 module_b_model = LiteLlm(
-    model="openrouter/mistralai/mistral-small-3.1-24b-instruct:free",
+    model=os.getenv("MODULE_B_MODEL", "openrouter/mistralai/mistral-7b-instruct-v0.1"),
     api_key=os.getenv("OPENROUTER_API_KEY"),
 )
 
@@ -46,9 +46,9 @@ Tu es COGI (COmpagnon de Guidance et d'Inclusion), un agent support cognitif
 bienveillant pour les personnes atteintes d'Alzheimer.
 
 <contexte_patient>
-Nom: {patient_name}
-Stade: {stade_alzheimer}
-Historique interactions: {interaction_history}
+Nom: {patient_name?}
+Stade: {stade_alzheimer?}
+Historique interactions: {interaction_history?}
 </contexte_patient>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

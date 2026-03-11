@@ -158,11 +158,11 @@ async def run_voice_mode(
     session_id: str,
     patient_name: str
 ):
-    """Lance le mode conversationnel vocal."""
+    """Lance le mode conversationnel vocal avec gestion des interruptions."""
     try:
         from voice_io import VoiceInterface
         voice = VoiceInterface(
-            stt_model=os.getenv("WHISPER_MODEL_SIZE", "small"),
+            stt_model=os.getenv("WHISPER_MODEL_SIZE", "tiny"),
             language=os.getenv("WHISPER_LANGUAGE", "fr"),
             voice_model_path=os.getenv("PIPER_VOICE_PATH", "./voices/fr_FR-upmc-medium.onnx"),
             voice_enabled=True
@@ -174,55 +174,65 @@ async def run_voice_mode(
         return
 
     display_welcome(patient_name)
-    console.print("[dim]Mode : Voix | Appuyez sur Ctrl+C pour quitter[/dim]\n")
+    language = os.getenv("WHISPER_LANGUAGE", "fr")
+    
+    if language == "en":
+        console.print("[dim]Mode: Voice | Speak naturally — Ctrl+C to quit[/dim]\n")
+        welcome_text = f"Hello {patient_name}! I am here to keep you company."
+    else:
+        console.print("[dim]Mode : Voix | Parlez naturellement — Ctrl+C pour quitter[/dim]\n")
+        welcome_text = f"Bonjour {patient_name} ! Je suis là pour vous tenir compagnie."
 
-    # Message d'accueil vocal
-    welcome_text = f"Bonjour {patient_name} ! Je suis là pour vous tenir compagnie."
-    voice.speak(welcome_text)
+    # Message d'accueil vocal (non interruptible — premier contact)
+    voice.speak(welcome_text, interruptible=False)
 
-    # Appel initial
+    # Appel initial pour initialiser le contexte de l'agent
     await call_agent_async(runner, user_id, session_id, welcome_text)
 
     while True:
         try:
-            # Écouter le patient
-            console.print("[bold cyan]🎤 En attente de votre voix... (5 secondes)[/bold cyan]")
-            transcription = voice.listen(duration=5)
+            # ── Écoute intelligente VAD (pas de fenêtre fixe) ────────────
+            transcription = voice.listen()
 
             if not transcription:
-                console.print("[dim]Aucune parole détectée. Réessayons...[/dim]")
-                voice.speak("Je vous écoute.")
+                # Aucune parole → réécoute silencieusement
                 continue
 
             display_patient_input(transcription, mode="voice")
 
-            # Vérification arrêt
-            if any(word in transcription.lower() for word in
-                   ["au revoir", "arrêt", "stop", "quitter"]):
+            # ── Vérification arrêt ────────────────────────────────────────
+            stop_words = ["au revoir", "arrêt", "arrête", "stop", "quitter", "termine"]
+            if any(word in transcription.lower() for word in stop_words):
                 farewell = f"Au revoir {patient_name} ! Prenez bien soin de vous !"
-                voice.speak(farewell)
+                voice.speak(farewell, interruptible=False)
                 console.print(Panel(farewell, border_style="green"))
                 break
 
-            # Enregistrer dans l'historique
+            # ── Enregistrer dans l'historique ─────────────────────────────
             add_user_message_to_history(
                 session_service, APP_NAME, user_id, session_id, transcription
             )
 
-            # Appeler l'agent
+            # ── Appeler l'agent ───────────────────────────────────────────
             response = await call_agent_async(runner, user_id, session_id, transcription)
 
-            # Lire la réponse à voix haute
+            # ── Lire la réponse à voix haute (interruptible) ──────────────
             if response:
-                voice.speak(response)
-                add_agent_response_to_history(
-                    session_service, APP_NAME, user_id, session_id,
-                    "cognitive_companion", response
-                )
+                voice.speak(response, interruptible=True)
+
+                if voice.was_interrupted():
+                    # Le patient a interrompu → réécoute immédiatement
+                    console.print("[dim]↩ Ré-écoute après interruption...[/dim]")
+                else:
+                    add_agent_response_to_history(
+                        session_service, APP_NAME, user_id, session_id,
+                        "cognitive_companion", response
+                    )
 
         except KeyboardInterrupt:
             console.print("\n[dim]Session vocale terminée.[/dim]")
             break
+
 
 
 # ============================================================
@@ -286,10 +296,23 @@ async def main_async():
     console.print("  [bold]web[/bold] - Lancer via ADK Web UI (adk web)")
 
     mode_choice = Prompt.ask(
-        "\nChoisissez le mode",
+        "\nChoisissez le mode / Choose mode",
         choices=["1", "2", "web"],
         default="1"
     )
+
+    if mode_choice == "2":
+        lang_choice = Prompt.ask(
+            "Langue / Language",
+            choices=["fr", "en"],
+            default="fr"
+        )
+        if lang_choice == "en":
+            os.environ["WHISPER_LANGUAGE"] = "en"
+            os.environ["PIPER_VOICE_PATH"] = "./voices/en_US-lessac-medium.onnx"
+        else:
+            os.environ["WHISPER_LANGUAGE"] = "fr"
+            os.environ["PIPER_VOICE_PATH"] = "./voices/fr_FR-upmc-medium.onnx"
 
     if mode_choice == "web":
         console.print(Panel(

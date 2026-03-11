@@ -1,7 +1,7 @@
 {
   "_comment": "Profil patient exemple - À personnaliser pour chaque patient",
   "patient": {
-    "prenom": "Marie",
+    "prenom": "Amin",
     "nom": "Dupont",
     "age": 78,
     "stade_alzheimer": "modere",
@@ -11,9 +11,21 @@
   },
   "preferences": {
     "ton": "doux_et_patient",
-    "themes_positifs": ["jardinage", "cuisine", "famille", "musique classique"],
-    "activites_favoris": ["mots_croises_simples", "photos_famille", "chansons"],
-    "eviter": ["actualites_tristes", "sujets_complexes"]
+    "themes_positifs": [
+      "jardinage",
+      "cuisine",
+      "famille",
+      "musique classique"
+    ],
+    "activites_favoris": [
+      "mots_croises_simples",
+      "photos_famille",
+      "chansons"
+    ],
+    "eviter": [
+      "actualites_tristes",
+      "sujets_complexes"
+    ]
   },
   "souvenirs_importants": [
     "A travaillé comme institutrice pendant 30 ans à Lyon",

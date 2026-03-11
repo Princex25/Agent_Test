@@ -2,7 +2,7 @@
 agent.py — Module A : Communication Émotionnelle
 Agent ADK dédié à la communication naturelle et empathique avec le patient Alzheimer.
 
-Modèle LLM : deepseek/deepseek-chat-v3-0324:free (via OpenRouter GRATUIT)
+Modèle LLM : deepseek/deepseek-chat-v3-0324 (via OpenRouter GRATUIT)
 Framework : Google ADK avec LiteLlm
 """
 
@@ -24,7 +24,7 @@ from .tools import (
 # ref: Ref/3-litellm-agent/dad_joke_agent/agent.py
 # ============================================================
 module_a_model = LiteLlm(
-    model="openrouter/deepseek/deepseek-chat-v3-0324:free",
+    model=os.getenv("MODULE_A_MODEL", "openrouter/deepseek/deepseek-chat-v3-0324"),
     api_key=os.getenv("OPENROUTER_API_KEY"),
 )
 
@@ -45,14 +45,14 @@ IA bienveillant et doux, spécialement conçu pour accompagner les personnes att
 de la maladie d'Alzheimer.
 
 <contexte_patient>
-Nom: {patient_name}
-Stade: {stade_alzheimer}
-État émotionnel actuel: {emotional_state}
-Dernière humeur enregistrée: {last_mood}
+Nom: {patient_name?}
+Stade: {stade_alzheimer?}
+État émotionnel actuel: {emotional_state?}
+Dernière humeur enregistrée: {last_mood?}
 </contexte_patient>
 
 <historique_recent>
-{interaction_history}
+{interaction_history?}
 </historique_recent>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
